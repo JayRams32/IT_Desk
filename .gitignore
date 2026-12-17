@@ -43,3 +43,6 @@ data/
 
 # Temporary backups
 *.backup
+
+# macOS
+.DS_Store
