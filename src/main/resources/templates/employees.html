@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management | IT Desk</title>
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="container">
+    <div class="top">
+        <div>
+            <h1>Employee Management</h1>
+            <p class="muted">Manage your organisation's employee directory.</p>
+        </div>
+        <a class="primary" th:href="@{/employees/new}">+ Add Employee</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span>Total Employees</span>
+            <strong th:text="${totalEmployees}">0</strong>
+        </div>
+        <div class="stat">
+            <span>Active Employees</span>
+            <strong th:text="${activeEmployees}">0</strong>
+        </div>
+        <div class="stat">
+            <span>Inactive Employees</span>
+            <strong th:text="${inactiveEmployees}">0</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form class="search" method="get" th:action="@{/employees}">
+            <input type="text" name="keyword" placeholder="Search employees..."
+                   th:value="${keyword}">
+            <button class="primary" type="submit">Search</button>
+            <a class="secondary" th:href="@{/employees}">Clear</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Employee Number</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Job Title</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.employeeNumber}"></td>
+                    <td th:text="${employee.fullName}"></td>
+                    <td th:text="${employee.email}"></td>
+                    <td th:text="${employee.department}"></td>
+                    <td th:text="${employee.jobTitle}"></td>
+                    <td th:text="${employee.status}"
+                        th:classappend="${employee.status == 'ACTIVE'} ? 'status' : 'inactive'"></td>
+                    <td>
+                        <div class="actions">
+                            <a class="secondary"
+                               th:href="@{/employees/{id}/edit(id=${employee.id})}">Edit</a>
+                            <form th:action="@{/employees/{id}/delete(id=${employee.id})}" method="post">
+                                <button class="danger" type="submit"
+                                        onclick="return confirm('Delete this employee?')">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(employees)}">
+                    <td colspan="7" class="muted">No employees found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

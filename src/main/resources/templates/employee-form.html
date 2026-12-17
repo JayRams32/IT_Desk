@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | IT Desk'">Employee Form | IT Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<main class="employee-form-page">
+
+    <p>
+        <a th:href="@{/employees}"
+           style="color:#80aaff;text-decoration:none">
+            ← Back to employees
+        </a>
+    </p>
+
+    <div class="employee-form-card">
+
+        <h1 th:text="${pageTitle}">Register Employee</h1>
+        <p>Enter the employee's details below.</p>
+
+        <div th:if="${error}"
+             class="employee-form-error"
+             th:text="${error}"></div>
+
+        <form class="employee-form"
+              th:object="${employee}"
+              th:action="@{/employees/save}"
+              method="post">
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="field">
+                <label for="employeeNumber">Employee number *</label>
+                <input id="employeeNumber"
+                       th:field="*{employeeNumber}"
+                       placeholder="e.g. EMP-001"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="fullName">Full name *</label>
+                <input id="fullName"
+                       th:field="*{fullName}"
+                       placeholder="Employee full name"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="email">Email address *</label>
+                <input id="email"
+                       type="email"
+                       th:field="*{email}"
+                       placeholder="name@company.com"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="phone">Phone number</label>
+                <input id="phone"
+                       type="tel"
+                       th:field="*{phone}"
+                       placeholder="+27 ...">
+            </div>
+
+            <div class="field">
+                <label for="department">Department</label>
+                <select id="department" th:field="*{department}">
+                    <option value="">Select department</option>
+
+                    <option th:if="${legacyDepartment != null}"
+                            th:value="${legacyDepartment}"
+                            th:text="${legacyDepartment}">
+                    </option>
+
+                    <option th:each="department : ${departments}"
+                            th:value="${department.name}"
+                            th:text="${department.name}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="jobTitle">Job title</label>
+                <input id="jobTitle"
+                       th:field="*{jobTitle}"
+                       placeholder="e.g. IT Support Analyst">
+            </div>
+
+            <div class="field full">
+                <label for="status">Employment status</label>
+                <select id="status" th:field="*{status}">
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                </select>
+            </div>
+
+            <div class="employee-form-actions full">
+                <button class="employee-form-btn" type="submit">
+                    Save Employee
+                </button>
+
+                <a class="employee-form-btn cancel"
+                   th:href="@{/employees}">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments | IT Desk</title>
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="container">
+    <div class="top">
+        <div>
+            <h1>Departments</h1>
+            <p class="muted">Manage your organisation's departments.</p>
+        </div>
+        <div class="actions">
+            <a class="secondary" href="/">Dashboard</a>
+            <a class="primary" href="/departments/new">+ Add Department</a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="message" th:text="${success}"></div>
+
+    <div class="stats">
+        <div class="card"><div class="muted">Total Departments</div><div class="number" th:text="${totalDepartments}">0</div></div>
+        <div class="card"><div class="muted">Active</div><div class="number" th:text="${activeDepartments}">0</div></div>
+        <div class="card"><div class="muted">Inactive</div><div class="number" th:text="${inactiveDepartments}">0</div></div>
+    </div>
+
+    <div class="panel">
+        <form method="get" action="/departments" class="actions">
+            <input type="text" name="keyword" placeholder="Search department name..." th:value="${keyword}">
+            <button class="primary" type="submit">Search</button>
+            <a class="secondary" href="/departments">Clear</a>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Department</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="department : ${departments}">
+                <td th:text="${department.name}"></td>
+                <td th:text="${department.description != null and !department.description.isBlank() ? department.description : '—'}"></td>
+                <td>
+                    <span class="status"
+                          th:classappend="${department.status == 'INACTIVE'} ? ' inactive' : ''"
+                          th:text="${department.status}"></span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="secondary" th:href="@{/departments/{id}/edit(id=${department.id})}">Edit</a>
+                        <form th:action="@{/departments/{id}/delete(id=${department.id})}" method="post"
+                              onsubmit="return confirm('Delete this department?')">
+                            <button class="danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(departments)}">
+                <td colspan="4" class="empty">No departments found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

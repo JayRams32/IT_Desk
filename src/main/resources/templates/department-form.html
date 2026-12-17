@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | IT Desk'">Department | IT Desk</title>
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <h1 th:text="${pageTitle}">Department</h1>
+        <p class="muted">Enter the department details below.</p>
+
+        <div th:if="${error}" class="message" th:text="${error}"></div>
+
+        <form th:action="@{/departments/save}" th:object="${department}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <label for="name">Department name *</label>
+            <input id="name" type="text" th:field="*{name}"
+                   placeholder="e.g. Information Technology" required>
+
+            <label for="description">Description</label>
+            <textarea id="description" th:field="*{description}"
+                      placeholder="Brief description of this department"></textarea>
+
+            <label for="status">Status</label>
+            <select id="status" th:field="*{status}">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+            </select>
+
+            <div class="actions">
+                <button type="submit">Save Department</button>
+                <a href="/departments">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

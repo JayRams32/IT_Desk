@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | IT Desk</title>
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h1>User Management</h1>
+            <p class="muted">Manage system accounts, roles and access.</p>
+        </div>
+        <div class="actions">
+            <a class="secondary" href="/">Dashboard</a>
+            <a class="primary" href="/users/new">+ Create User</a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="message" th:text="${success}"></div>
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="stats">
+        <div class="card">
+            <div class="muted">Total Users</div>
+            <div class="number" th:text="${totalUsers}">0</div>
+        </div>
+        <div class="card">
+            <div class="muted">Active Users</div>
+            <div class="number" th:text="${activeUsers}">0</div>
+        </div>
+        <div class="card">
+            <div class="muted">Inactive Users</div>
+            <div class="number" th:text="${inactiveUsers}">0</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form method="get" action="/users" class="actions">
+            <input type="text" name="search"
+                   placeholder="Search users..."
+                   th:value="${search}">
+            <button class="primary" type="submit">Search</button>
+            <a class="secondary" href="/users">Clear</a>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.fullName}"></td>
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.email}"></td>
+                <td><span class="role" th:text="${user.role}"></span></td>
+                <td>
+                    <span class="status"
+                          th:classappend="${!user.active} ? ' inactive' : ''"
+                          th:text="${user.active ? 'ACTIVE' : 'INACTIVE'}">
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="secondary"
+                           th:href="@{/users/{id}/edit(id=${user.id})}">Edit</a>
+
+                        <form th:action="@{/users/{id}/delete(id=${user.id})}"
+                              method="post"
+                              onsubmit="return confirm('Delete this user account?')">
+                            <button class="danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="6" class="empty">No user accounts found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Desk | Executive Analytics</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div>
+                <h2>IT Desk</h2>
+                <span>IT Operations Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a href="/" class="nav-link"><span>▦</span> Overview</a>
+        <a href="/analytics" class="nav-link active"><span>◫</span> Analytics</a>
+        <a href="/#tickets" class="nav-link"><span>▤</span> Support tickets</a>
+        <a href="/#new-ticket" class="nav-link"><span>＋</span> Create ticket</a>
+        <a href="/assets" class="nav-link"><span>▣</span> Asset register</a>
+
+        <div class="nav-label" style="margin-top:25px;">ADMINISTRATION</div>
+        <a href="/employees" class="nav-link"><span>♙</span> Employees</a>
+        <a href="/departments" class="nav-link"><span>⌂</span> Departments</a>
+        <a href="/users" class="nav-link"><span>⚙</span> User accounts</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</div>
+                <div class="profile-info">
+                    <strong th:text="${#authentication.name}">Admin</strong>
+                    <span>Executive workspace</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">Sign out ↗</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content analytics-page">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">IT OPERATIONS / BUSINESS INTELLIGENCE</div>
+                <h1>Executive analytics</h1>
+                <p>Operational performance and service delivery at a glance.</p>
+            </div>
+            <a href="/" class="primary-button">← Back to overview</a>
+        </header>
+
+        <section class="stats-grid analytics-stats">
+            <div class="stat-card">
+                <div class="stat-heading">Total tickets <span>▤</span></div>
+                <div class="stat-number" th:text="${totalTickets}">0</div>
+                <div class="stat-caption">All recorded requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Active workload <span>◷</span></div>
+                <div class="stat-number" th:text="${unresolvedTickets}">0</div>
+                <div class="stat-caption">Open and in progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Resolved tickets <span>✓</span></div>
+                <div class="stat-number" th:text="${resolvedTickets}">0</div>
+                <div class="stat-caption">Completed requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">SLA compliance <span>◈</span></div>
+                <div class="stat-number">
+                    <span th:text="${slaCompliance}">0</span><small>%</small>
+                </div>
+                <div class="stat-caption">Resolved within deadline</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Overdue tickets <span>!</span></div>
+                <div class="stat-number" style="color:#ff7185;"
+                     th:text="${overdueTickets}">0</div>
+                <div class="stat-caption">Past their SLA deadline</div>
+            </div>
+        </section>
+
+        <section class="analytics-grid">
+            <div class="panel analytics-panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">SERVICE DELIVERY</div>
+                        <h2>Ticket activity</h2>
+                        <p>Created versus resolved over the last seven days.</p>
+                    </div>
+                    <span class="analytics-period">LAST 7 DAYS</span>
+                </div>
+
+                <div class="chart-legend">
+                    <span><i class="legend-created"></i> Created</span>
+                    <span><i class="legend-resolved"></i> Resolved</span>
+                </div>
+
+                <div class="daily-chart">
+                    <div class="daily-row" th:each="day : ${dailyVolume}">
+                        <span class="daily-label" th:text="${day.label}">17 Dec</span>
+                        <div class="daily-bars">
+                            <div class="daily-bar created-bar"
+                                 th:style="'width:' + ${day.createdWidth} + '%'">
+                            </div>
+                            <div class="daily-bar resolved-bar"
+                                 th:style="'width:' + ${day.resolvedWidth} + '%'">
+                            </div>
+                        </div>
+                        <span class="daily-values"
+                              th:text="${day.created} + ' / ' + ${day.resolved}">0 / 0</span>
+                    </div>
+                </div>
+                <div class="chart-footnote">Values shown as created / resolved.</div>
+            </div>
+
+            <div class="panel analytics-panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">EFFICIENCY</div>
+                        <h2>Resolution performance</h2>
+                        <p>Average time from ticket creation to resolution.</p>
+                    </div>
+                </div>
+
+                <div class="resolution-highlight">
+                    <strong th:text="${averageResolutionHours}">0</strong>
+                    <span>hours</span>
+                </div>
+                <div class="performance-divider"></div>
+                <div class="performance-row">
+                    <span>Open tickets</span>
+                    <strong th:text="${openTickets}">0</strong>
+                </div>
+                <div class="performance-row">
+                    <span>In progress</span>
+                    <strong th:text="${progressTickets}">0</strong>
+                </div>
+                <div class="performance-row">
+                    <span>Resolved</span>
+                    <strong th:text="${resolvedTickets}">0</strong>
+                </div>
+                <div class="performance-row">
+                    <span>Overdue</span>
+                    <strong class="danger-text" th:text="${overdueTickets}">0</strong>
+                </div>
+                <div class="chart-footnote">
+                    SLA compliance is calculated from resolved tickets with recorded deadlines.
+                </div>
+            </div>
+        </section>
+
+        <section class="analytics-grid">
+            <div class="panel analytics-panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">REQUEST PROFILE</div>
+                        <h2>Tickets by priority</h2>
+                        <p>Distribution of all recorded support requests.</p>
+                    </div>
+                </div>
+
+                <div class="metric-list">
+                    <div class="metric-item" th:each="metric : ${priorityMetrics}">
+                        <div class="metric-heading">
+                            <span th:text="${metric.name}"
+                                  th:class="'priority-label priority-' + ${#strings.toLowerCase(metric.name)}">MEDIUM</span>
+                            <strong th:text="${metric.count}">0</strong>
+                        </div>
+                        <div class="metric-track">
+                            <div class="metric-fill"
+                                 th:classappend="${#strings.toLowerCase(metric.name)}"
+                                 th:style="'width:' + ${metric.width} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel analytics-panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">TEAM PERFORMANCE</div>
+                        <h2>Technician workload</h2>
+                        <p>Assigned tickets and completion by active technician.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="compact-table">
+                        <thead>
+                        <tr>
+                            <th>Technician</th>
+                            <th>Active</th>
+                            <th>Resolved</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tech : ${technicianMetrics}">
+                            <td>
+                                <strong th:text="${tech.name}">Technician</strong>
+                                <div class="ticket-id" th:text="${tech.username}">username</div>
+                            </td>
+                            <td th:text="${tech.active}">0</td>
+                            <td th:text="${tech.resolved}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(technicianMetrics)}">
+                            <td colspan="3" class="empty-state">
+                                No active technicians found.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>IT DESK · ENTERPRISE ICT SERVICE MANAGEMENT</footer>
+    </main>
+</div>
+</body>
+</html>

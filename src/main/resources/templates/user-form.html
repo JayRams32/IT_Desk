@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | IT Desk'">User Form | IT Desk</title>
+    
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <h1 th:text="${pageTitle}">User Account</h1>
+        <p class="muted">Enter the account details below.</p>
+
+        <div th:if="${error}" class="message" th:text="${error}"></div>
+
+        <form th:action="@{/users/save}" th:object="${account}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <label for="fullName">Full name *</label>
+            <input id="fullName" th:field="*{fullName}"
+                   placeholder="Full name" required>
+
+            <label for="username">Username *</label>
+            <input id="username" th:field="*{username}"
+                   placeholder="Username" required>
+
+            <label for="email">Email address *</label>
+            <input id="email" type="email" th:field="*{email}"
+                   placeholder="user@company.com" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" th:field="*{password}"
+                   minlength="8"
+                   th:required="${account.id == null}"
+                   placeholder="Enter password">
+            <p class="hint"
+               th:if="${account.id != null}">
+                Leave blank to keep the existing password.
+            </p>
+            <p class="hint"
+               th:if="${account.id == null}">
+                Minimum 8 characters.
+            </p>
+
+            <label for="role">Account role</label>
+            <select id="role" th:field="*{role}">
+                <option value="ADMIN">Administrator</option>
+                <option value="TECHNICIAN">Technician</option>
+            </select>
+
+            <label for="active">Account status</label>
+            <select id="active" th:field="*{active}">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+
+            <div class="actions">
+                <button type="submit">Save Account</button>
+                <a href="/users">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

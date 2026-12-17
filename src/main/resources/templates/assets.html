@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Desk | Asset Register</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div><h2>IT Desk</h2><span>Service Management</span></div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a href="/" class="nav-link"><span>▦</span> Dashboard</a>
+        <a href="/#tickets" class="nav-link"><span>▤</span> Support tickets</a>
+        <a href="/assets" class="nav-link active"><span>▣</span> Asset register</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</div>
+                <div class="profile-info">
+                    <strong th:text="${#authentication.name}">Admin</strong>
+                    <span>IT Desk User</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">Sign out ↗</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">INVENTORY MANAGEMENT</div>
+                <h1>Asset register</h1>
+                <p>Track company equipment, assignments and asset conditions.</p>
+            </div>
+            <a href="/assets/new" class="primary-button">＋ Register asset</a>
+        </header>
+
+        <div th:if="${successMessage}" class="alert success"
+             th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert error"
+             th:text="${errorMessage}"></div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-heading">Total assets <span>▣</span></div>
+                <div class="stat-number" th:text="${totalAssets}">0</div>
+                <div class="stat-caption">Registered equipment</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Available <span>✓</span></div>
+                <div class="stat-number" th:text="${availableAssets}">0</div>
+                <div class="stat-caption">Ready for assignment</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Assigned <span>♙</span></div>
+                <div class="stat-number" th:text="${assignedAssets}">0</div>
+                <div class="stat-caption">Currently in use</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Under repair <span>⚙</span></div>
+                <div class="stat-number" th:text="${repairAssets}">0</div>
+                <div class="stat-caption">Awaiting maintenance</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading tickets-heading">
+                <div>
+                    <div class="eyebrow">COMPANY EQUIPMENT</div>
+                    <h2>Registered equipment</h2>
+                    <p>Manage your organisation's IT inventory.</p>
+                </div>
+                <span class="ticket-count"
+                      th:text="${totalAssets} + ' assets'">0 assets</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Asset tag</th>
+                        <th>Equipment</th>
+                        <th>Serial number</th>
+                        <th>Assigned to</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="asset : ${assets}">
+                        <td><strong th:text="${asset.assetTag}">IT-001</strong></td>
+                        <td>
+                            <div class="ticket-title" th:text="${asset.name}">Laptop</div>
+                            <div class="ticket-description">
+                                <span th:text="${asset.manufacturer}">Dell</span>
+                                <span th:if="${asset.model != null}"
+                                      th:text="' · ' + ${asset.model}"></span>
+                            </div>
+                            <div class="ticket-id" th:text="${asset.category}">Laptop</div>
+                        </td>
+                        <td th:text="${asset.serialNumber != null ? asset.serialNumber : '—'}">—</td>
+                        <td th:text="${asset.assignedTo != null ? asset.assignedTo : 'Unassigned'}">Unassigned</td>
+                        <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(asset.status.name())}"
+                                  th:text="${#strings.replace(asset.status.name(), '_', ' ')}">
+                                AVAILABLE
+                            </span>
+                        </td>
+                        <td>
+                            <div class="asset-actions">
+                                <a th:href="@{/assets/{id}/edit(id=${asset.id})}"
+                                   class="small-action">Edit</a>
+                                <form th:action="@{/assets/{id}/delete(id=${asset.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this asset permanently?')">
+                                    <button class="small-action delete-action"
+                                            type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assets)}">
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-icon">▣</div>
+                            <strong>No assets registered yet</strong>
+                            <p>Register your first piece of equipment to get started.</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>IT Desk · Enterprise ICT Asset Management</footer>
+    </main>
+</div>
+</body>
+</html>

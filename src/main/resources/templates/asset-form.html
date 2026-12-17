@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Desk | Asset Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div><h2>IT Desk</h2><span>Service Management</span></div>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <a href="/" class="nav-link"><span>▦</span> Dashboard</a>
+        <a href="/assets" class="nav-link active"><span>▣</span> Asset register</a>
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</div>
+                <div class="profile-info">
+                    <strong th:text="${#authentication.name}">Admin</strong>
+                    <span>IT Desk User</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">Sign out ↗</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">INVENTORY MANAGEMENT</div>
+                <h1 th:text="${pageTitle}">Register asset</h1>
+                <p>Enter the equipment details below.</p>
+            </div>
+            <a href="/assets" class="secondary-button">← Back to assets</a>
+        </header>
+
+        <section class="panel asset-form-panel">
+            <form th:object="${asset}"
+                  th:action="${asset.id == null} ? @{/assets} : @{/assets/{id}(id=${asset.id})}"
+                  method="post" class="ticket-form">
+
+                <div class="asset-form-grid">
+                    <div class="form-group">
+                        <label for="assetTag">Asset tag *</label>
+                        <input id="assetTag" th:field="*{assetTag}"
+                               placeholder="e.g. IT-LAP-001" required maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Equipment name *</label>
+                        <input id="name" th:field="*{name}"
+                               placeholder="e.g. Dell Latitude Laptop" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" th:field="*{category}">
+                            <option value="">Select category</option>
+<option value="Laptop">Laptop</option>
+<option value="Desktop">Desktop</option>
+<option value="Monitor">Monitor</option>
+<option value="Printer">Printer</option>
+<option value="Networking">Networking</option>
+<option value="Mobile device">Mobile device</option>
+<option value="Peripheral">Peripheral</option>
+<option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manufacturer">Manufacturer</label>
+                        <input id="manufacturer" th:field="*{manufacturer}"
+                               placeholder="e.g. Dell, HP, Lenovo">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input id="model" th:field="*{model}"
+                               placeholder="Equipment model">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serialNumber">Serial number</label>
+                        <input id="serialNumber" th:field="*{serialNumber}"
+                               placeholder="Manufacturer serial number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purchaseDate">Purchase date</label>
+                        <input id="purchaseDate" type="date" th:field="*{purchaseDate}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Asset status</label>
+                        <select id="status" th:field="*{status}">
+                            <option th:each="status : ${statuses}"
+                                    th:value="${status}"
+                                    th:text="${#strings.replace(status.name(), '_', ' ')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="assignedTo">Assigned employee</label>
+                        <input id="assignedTo" th:field="*{assignedTo}"
+                               placeholder="Employee name (required when status is assigned)">
+                    </div>
+                </div>
+
+                <div class="form-bottom">
+                    <a href="/assets" class="secondary-button">Cancel</a>
+                    <button type="submit" class="primary-button">Save asset →</button>
+                </div>
+            </form>
+        </section>
+        <footer>IT Desk · Enterprise ICT Asset Management</footer>
+    </main>
+</div>
+</body>
+</html>

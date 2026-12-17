@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Desk | Operations Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div>
+                <h2>IT Desk</h2>
+                <span>IT Operations Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a href="/" class="nav-link active"><span>▦</span> Overview</a>
+        <a href="/analytics" class="nav-link"><span>◫</span> Analytics</a>
+        <a href="#tickets" class="nav-link"><span>▤</span> Support tickets</a>
+        <a href="#new-ticket" class="nav-link"><span>＋</span> Create ticket</a>
+        <a href="/assets" class="nav-link"><span>▣</span> Asset register</a>
+
+        <div class="nav-label" style="margin-top:25px;">ADMINISTRATION</div>
+        <a href="/employees" class="nav-link"><span>♙</span> Employees</a>
+        <a href="/departments" class="nav-link"><span>⌂</span> Departments</a>
+        <a href="/users" class="nav-link"><span>⚙</span> User accounts</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</div>
+                <div class="profile-info">
+                    <strong th:text="${#authentication.name}">Admin</strong>
+                    <span>Signed in to IT Desk</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">Sign out ↗</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">IT OPERATIONS / OVERVIEW</div>
+                <h1>Good to see you.</h1>
+                <p>Here is what's happening across your IT support workspace.</p>
+            </div>
+            <a href="#new-ticket" class="primary-button">＋ Create ticket</a>
+        </header>
+
+        <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-heading">Total tickets <span>▤</span></div>
+                <div class="stat-number" th:text="${totalTickets}">0</div>
+                <div class="stat-caption">All recorded support requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Open tickets <span>◷</span></div>
+                <div class="stat-number" th:text="${openTickets}">0</div>
+                <div class="stat-caption">Awaiting attention</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">In progress <span>↻</span></div>
+                <div class="stat-number" th:text="${progressTickets}">0</div>
+                <div class="stat-caption">Currently being handled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Resolved <span>✓</span></div>
+                <div class="stat-number" th:text="${resolvedTickets}">0</div>
+                <div class="stat-caption">Successfully completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Overdue tickets <span>!</span></div>
+                <div class="stat-number" th:text="${overdueTickets}" style="color:#ff7185;">0</div>
+                <div class="stat-caption">Past their resolution deadline</div>
+            </div>
+        </section>
+
+        <section class="panel create-panel" id="new-ticket">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">SERVICE REQUEST</div>
+                    <h2>Create a support ticket</h2>
+                    <p>Log a technical issue and get it into the support workflow.</p>
+                </div>
+            </div>
+
+            <form th:action="@{/tickets}" method="post" class="ticket-form">
+                <div class="form-group">
+                    <label for="title">Ticket title</label>
+                    <input id="title" name="title" type="text"
+                           placeholder="e.g. Laptop unable to connect to Wi-Fi"
+                           maxlength="150" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Issue description</label>
+                    <textarea id="description" name="description" rows="3"
+                              maxlength="2000"
+                              placeholder="Describe the problem and any relevant details..."
+                              required></textarea>
+                </div>
+
+                <div class="form-bottom">
+                    <div class="form-group priority-field">
+                        <label for="priority">Priority level</label>
+                        <select id="priority" name="priority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="CRITICAL">Critical</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="primary-button">Submit request →</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel tickets-panel" id="tickets">
+            <div class="section-heading tickets-heading">
+                <div>
+                    <div class="eyebrow">SERVICE MANAGEMENT</div>
+                    <h2>Support tickets</h2>
+                    <p>Search, assign and manage incoming support requests.</p>
+                </div>
+                <span class="ticket-count" th:text="${totalTickets} + ' total tickets'">0 total tickets</span>
+            </div>
+
+            <form th:action="@{/}" method="get" class="filter-form">
+                <input type="search" name="search"
+                       placeholder="Search tickets, requesters or descriptions..."
+                       th:value="${search}">
+                <select name="status">
+                    <option value="">All statuses</option>
+                    <option th:each="item : ${statuses}"
+                            th:value="${item}"
+                            th:text="${item}"
+                            th:selected="${selectedStatus == item.name()}"></option>
+                </select>
+                <select name="priority">
+                    <option value="">All priorities</option>
+                    <option th:each="item : ${priorities}"
+                            th:value="${item}"
+                            th:text="${item}"
+                            th:selected="${selectedPriority == item.name()}"></option>
+                </select>
+                <button type="submit" class="primary-button">Apply filters</button>
+                <a th:href="@{/}" class="clear-link">Clear</a>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Ticket details</th>
+                        <th>Requester</th>
+                        <th>Priority</th>
+                        <th>Assigned technician</th>
+                        <th>Status</th>
+                        <th>Update</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ticket : ${tickets}">
+                        <td>
+                            <a class="ticket-title"
+                               th:href="@{/tickets/{id}(id=${ticket.id})}"
+                               th:text="${ticket.title}">Ticket title</a>
+                            <div class="ticket-description" th:text="${ticket.description}">Description</div>
+                            <div class="ticket-id" th:text="'#' + ${ticket.id}">#1</div>
+
+                            <div th:if="${ticket.status.name() != 'RESOLVED'}"
+                                 th:style="${ticket.overdue} ? 'color:#ff7185;margin-top:7px;font-size:11px;font-weight:700;' : 'color:#42d6a0;margin-top:7px;font-size:11px;font-weight:700;'"
+                                 th:text="${ticket.overdue} ? '⚠ SLA overdue' : '✓ Within SLA'"></div>
+
+                            <div th:if="${ticket.resolutionDueAt != null}"
+                                 class="ticket-id"
+                                 th:text="'Due: ' + ${#temporals.format(ticket.resolutionDueAt, 'dd MMM HH:mm')}"></div>
+
+                            <div style="margin-top:12px;">
+                                <form th:action="@{/tickets/{id}/resolution(id=${ticket.id})}" method="post">
+                                    <textarea name="resolutionNotes" rows="2" maxlength="2000"
+                                              placeholder="Resolution notes..."
+                                              th:text="${ticket.resolutionNotes}"></textarea>
+                                    <button type="submit" class="primary-button"
+                                            style="padding:7px 11px;margin-top:6px;font-size:10px;">
+                                        Save resolution
+                                    </button>
+                                </form>
+                                <div th:if="${ticket.resolvedAt != null}"
+                                     class="ticket-id"
+                                     th:text="'Resolved: ' + ${#temporals.format(ticket.resolvedAt, 'dd MMM yyyy HH:mm')}"></div>
+                            </div>
+                        </td>
+
+                        <td th:text="${ticket.requester}">Admin</td>
+
+                        <td>
+                            <span class="priority"
+                                  th:classappend="${#strings.toLowerCase(ticket.priority.name())}"
+                                  th:text="${ticket.priority}">MEDIUM</span>
+                        </td>
+
+                        <td>
+                            <form th:action="@{/tickets/{id}/assign(id=${ticket.id})}"
+                                  method="post" class="inline-form">
+                                <select name="technician" onchange="this.form.submit()">
+                                    <option value="" th:selected="${ticket.assignedTechnician == null}">Unassigned</option>
+                                    <option th:each="tech : ${technicians}"
+                                            th:value="${tech.username}"
+                                            th:text="${tech.fullName}"
+                                            th:selected="${ticket.assignedTechnician == tech.username}">
+                                    </option>
+                                </select>
+                            </form>
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(ticket.status.name())}"
+                                  th:text="${#strings.replace(ticket.status.name(), '_', ' ')}">OPEN</span>
+                        </td>
+
+                        <td>
+                            <form th:action="@{/tickets/{id}/status(id=${ticket.id})}"
+                                  method="post" class="inline-form">
+                                <select name="status" onchange="this.form.submit()">
+                                    <option th:each="item : ${statuses}"
+                                            th:value="${item}"
+                                            th:text="${#strings.replace(item.name(), '_', ' ')}"
+                                            th:selected="${ticket.status == item}">
+                                    </option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(tickets)}">
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-icon">▤</div>
+                            <strong>No support tickets found</strong>
+                            <p>Create a ticket or adjust your search filters.</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${totalPages > 1}" class="pagination">
+                <a th:if="${hasPrevious}"
+                   th:href="@{/(page=${currentPage - 1},search=${search},status=${selectedStatus},priority=${selectedPriority})}">
+                    ← Previous
+                </a>
+                <span th:text="'Page ' + (${currentPage + 1}) + ' of ' + ${totalPages}">Page 1</span>
+                <a th:if="${hasNext}"
+                   th:href="@{/(page=${currentPage + 1},search=${search},status=${selectedStatus},priority=${selectedPriority})}">
+                    Next →
+                </a>
+            </div>
+        </section>
+
+        <section class="panel" id="activity-history">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">AUDIT TRAIL</div>
+                    <h2>Recent ticket activity</h2>
+                    <p>Keep track of changes made across support requests.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Action</th>
+                        <th>Performed by</th>
+                        <th>Details</th>
+                        <th>Date and time</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="activity : ${activities}">
+                        <td th:text="'#' + ${activity.ticketId}">#1</td>
+                        <td th:text="${activity.action}">STATUS UPDATED</td>
+                        <td th:text="${activity.performedBy}">Admin</td>
+                        <td th:text="${activity.details}">Details</td>
+                        <td th:text="${#temporals.format(activity.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(activities)}">
+                        <td colspan="5" class="empty-state">No activity recorded yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>IT DESK · ENTERPRISE ICT SERVICE MANAGEMENT</footer>
+    </main>
+</div>
+</body>
+</html>

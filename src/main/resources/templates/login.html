@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IT.DESK | Secure Sign In</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body.login-body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 35px;
+            display: grid;
+            place-items: center;
+            background:
+                radial-gradient(ellipse at 15% 15%, rgba(117,93,255,.19), transparent 38%),
+                radial-gradient(ellipse at 90% 90%, rgba(57,130,220,.12), transparent 38%),
+                #090d16;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .login-layout {
+            width: min(1080px, 100%);
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            overflow: hidden;
+            border: 1px solid rgba(157,169,196,.15);
+            border-radius: 24px;
+            background: #101827;
+            box-shadow: 0 35px 100px rgba(0,0,0,.45);
+        }
+
+        .login-showcase {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 48px;
+            background:
+                radial-gradient(circle at 80% 30%, rgba(139,124,255,.23), transparent 38%),
+                linear-gradient(145deg, #191d38, #111a2b 65%, #101827);
+        }
+
+        .login-showcase::before,
+        .login-showcase::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(174,162,255,.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .login-showcase::before {
+            width: 470px;
+            height: 470px;
+            right: -220px;
+            top: 100px;
+        }
+
+        .login-showcase::after {
+            width: 340px;
+            height: 340px;
+            right: -155px;
+            top: 165px;
+        }
+
+        .showcase-content,
+        .showcase-bottom,
+        .showcase-brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .showcase-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #a396ff, #6754e8);
+            color: white;
+            font: 800 15px 'Manrope', sans-serif;
+            box-shadow: 0 8px 25px rgba(112,92,245,.3);
+        }
+
+        .brand-name {
+            color: #fff;
+            font: 800 19px 'Manrope', sans-serif;
+            letter-spacing: -.7px;
+        }
+
+        .brand-name span {
+            color: #a396ff;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 3px;
+            color: #929db7;
+            font-size: 9px;
+            letter-spacing: 1.7px;
+        }
+
+        .showcase-content {
+            max-width: 410px;
+            margin-top: 70px;
+            margin-bottom: auto;
+            padding: 65px 0;
+        }
+
+        .showcase-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 13px;
+            border: 1px solid rgba(163,150,255,.23);
+            border-radius: 30px;
+            background: rgba(139,124,255,.09);
+            color: #c0b8ff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+
+        .showcase-tag::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #8d80ff;
+            box-shadow: 0 0 12px #8d80ff;
+        }
+
+        .showcase-content h1 {
+            margin: 28px 0 18px;
+            color: white;
+            font: 800 clamp(34px, 4vw, 48px) 'Manrope', sans-serif;
+            line-height: 1.12;
+            letter-spacing: -2px;
+        }
+
+        .showcase-content h1 span {
+            color: #a396ff;
+        }
+
+        .showcase-content > p {
+            max-width: 350px;
+            color: #a1aec5;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .showcase-features {
+            display: grid;
+            gap: 17px;
+            margin-top: 35px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d2d9e8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            width: 31px;
+            height: 31px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(163,150,255,.17);
+            border-radius: 9px;
+            background: rgba(139,124,255,.1);
+            color: #b3a8ff;
+            font-size: 14px;
+        }
+
+        .showcase-bottom {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255,255,255,.09);
+            color: #77849d;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .login-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px clamp(28px, 5vw, 65px);
+            background: linear-gradient(145deg, #151f30, #101827);
+        }
+
+        .login-heading {
+            margin-bottom: 32px;
+        }
+
+        .login-heading .eyebrow {
+            color: #a396ff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .login-heading h2 {
+            margin: 15px 0 9px;
+            color: #f5f6ff;
+            font: 800 30px 'Manrope', sans-serif;
+            letter-spacing: -1.2px;
+        }
+
+        .login-heading p {
+            margin: 0;
+            color: #929fb5;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .login-panel form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .login-panel label {
+            margin-top: 8px;
+            color: #c5cede;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .login-panel input {
+            width: 100%;
+            min-height: 49px;
+            padding: 0 15px;
+            border: 1px solid rgba(157,169,196,.18);
+            border-radius: 10px;
+            outline: none;
+            background: #0b1321;
+            color: #f5f6ff;
+            font-size: 13px;
+            transition: .2s ease;
+        }
+
+        .login-panel input::placeholder {
+            color: #687790;
+        }
+
+        .login-panel input:focus {
+            border-color: #9384ff;
+            box-shadow: 0 0 0 3px rgba(139,124,255,.12);
+        }
+
+        .login-panel button {
+            width: 100%;
+            min-height: 49px;
+            margin-top: 17px;
+            border: 1px solid rgba(177,165,255,.35);
+            border-radius: 10px;
+            background: linear-gradient(135deg, #9181ff, #6955e9);
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 9px 25px rgba(103,84,232,.2);
+            transition: .2s ease;
+        }
+
+        .login-panel button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 12px 30px rgba(103,84,232,.3);
+        }
+
+        .forgot-link {
+            display: block;
+            margin-top: 22px;
+            color: #aa9fff;
+            text-align: center;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .forgot-link:hover {
+            color: white;
+        }
+
+        .login-message {
+            margin-bottom: 17px;
+            padding: 12px 14px;
+            border: 1px solid;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .login-message.error {
+            color: #ff9aa8;
+            background: rgba(255,113,133,.08);
+            border-color: rgba(255,113,133,.22);
+        }
+
+        .login-message.success {
+            color: #6ee7b7;
+            background: rgba(66,214,160,.08);
+            border-color: rgba(66,214,160,.22);
+        }
+
+        .login-security {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            margin-top: 45px;
+            color: #77849a;
+            font-size: 10px;
+            letter-spacing: .8px;
+        }
+
+        .login-security span {
+            color: #75d9ae;
+        }
+
+        @media (max-width: 760px) {
+            body.login-body {
+                padding: 15px;
+            }
+
+            .login-layout {
+                max-width: 470px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+                border-radius: 18px;
+            }
+
+            .login-showcase {
+                min-height: 230px;
+                padding: 27px;
+            }
+
+            .showcase-content {
+                margin-top: 35px;
+                padding: 15px 0 25px;
+            }
+
+            .showcase-content h1 {
+                margin: 20px 0 10px;
+                font-size: 32px;
+            }
+
+            .showcase-content > p {
+                font-size: 12px;
+            }
+
+            .showcase-features {
+                display: none;
+            }
+
+            .showcase-bottom {
+                padding-top: 15px;
+            }
+
+            .login-panel {
+                padding: 36px 27px;
+            }
+
+            .login-heading h2 {
+                font-size: 27px;
+            }
+
+            .login-security {
+                margin-top: 30px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .login-showcase,
+            .login-panel {
+                padding-left: 21px;
+                padding-right: 21px;
+            }
+
+            .showcase-bottom {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-body">
+
+<main class="login-layout">
+
+    <section class="login-showcase">
+
+        <div class="showcase-brand">
+            <div class="brand-mark">IT</div>
+            <div>
+                <div class="brand-name">IT<span>.</span>DESK</div>
+                <span class="brand-subtitle">ENTERPRISE ICT MANAGEMENT</span>
+            </div>
+        </div>
+
+        <div class="showcase-content">
+            <div class="showcase-tag">YOUR IT OPERATIONS, CONNECTED</div>
+
+            <h1>Technology support.<br><span>Made simpler.</span></h1>
+
+            <p>
+                One workspace to manage IT support, track assets,
+                coordinate teams and keep your organisation running.
+            </p>
+
+            <div class="showcase-features">
+                <div class="feature">
+                    <div class="feature-icon">✓</div>
+                    Centralised ticket management
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⌘</div>
+                    Intelligent asset and team tracking
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">↗</div>
+                    Real-time operational visibility
+                </div>
+            </div>
+        </div>
+
+        <div class="showcase-bottom">
+            <span>BUILT FOR BETTER IT OPERATIONS</span>
+            <span>IT.DESK © 2026</span>
+        </div>
+
+    </section>
+
+    <section class="login-panel">
+
+        <div class="login-heading">
+            <div class="eyebrow">SECURE WORKSPACE ACCESS</div>
+            <h2>Welcome back.</h2>
+            <p>Enter your credentials to access your IT workspace.</p>
+        </div>
+
+        <div class="login-message error" th:if="${param.error}">
+            Invalid username or password. Please try again.
+        </div>
+
+        <div class="login-message success" th:if="${param.logout}">
+            You have signed out successfully.
+        </div>
+
+        <div class="login-message success" th:if="${param.resetSuccess}">
+            Password updated successfully. Please sign in.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+
+            <label for="username">Username</label>
+            <input
+                id="username"
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                autocomplete="username"
+                required
+                autofocus>
+
+            <label for="password">Password</label>
+            <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required>
+
+            <button type="submit">Sign in to IT.DESK →</button>
+
+        </form>
+
+        <a class="forgot-link" th:href="@{/forgot-password}">
+            Forgot your password?
+        </a>
+
+        <div class="login-security">
+            <span>●</span> SECURE IT SERVICE MANAGEMENT
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

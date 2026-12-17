@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Desk | Technician Workspace</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div>
+                <h2>IT Desk</h2>
+                <span>IT Operations Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">MY WORKSPACE</div>
+        <a href="/workspace" class="nav-link active"><span>▦</span> My workspace</a>
+        <a href="/workspace#active-tickets" class="nav-link"><span>▤</span> Assigned tickets</a>
+        <a href="/workspace#resolved-tickets" class="nav-link"><span>✓</span> Resolved history</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${#strings.substring(username,0,1).toUpperCase()}">T</div>
+                <div class="profile-info">
+                    <strong th:text="${username}">Technician</strong>
+                    <span>Technician account</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">Sign out ↗</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content technician-page">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">TECHNICIAN OPERATIONS</div>
+                <h1>My workspace</h1>
+                <p>Welcome back, <strong th:text="${username}">Technician</strong>.
+                   Here's your service workload.</p>
+            </div>
+            <span class="workspace-status">● PERSONAL WORKSPACE</span>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-heading">Assigned tickets <span>▤</span></div>
+                <div class="stat-number" th:text="${assignedCount}">0</div>
+                <div class="stat-caption">Total assigned to you</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Open tickets <span>◷</span></div>
+                <div class="stat-number" th:text="${openCount}">0</div>
+                <div class="stat-caption">Awaiting action</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">In progress <span>↻</span></div>
+                <div class="stat-number" th:text="${inProgressCount}">0</div>
+                <div class="stat-caption">Currently being handled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Resolved <span>✓</span></div>
+                <div class="stat-number" th:text="${resolvedCount}">0</div>
+                <div class="stat-caption">Successfully completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-heading">Overdue <span>!</span></div>
+                <div class="stat-number technician-danger"
+                     th:text="${overdueCount}">0</div>
+                <div class="stat-caption">Requires immediate attention</div>
+            </div>
+        </section>
+
+        <div th:if="${successMessage}" class="workspace-alert success"
+             th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="workspace-alert error"
+             th:text="${errorMessage}"></div>
+
+        <section class="panel technician-panel" id="active-tickets">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">YOUR QUEUE</div>
+                    <h2>Assigned tickets</h2>
+                    <p>Manage your open and active support requests.</p>
+                </div>
+                <span class="analytics-period"
+                      th:text="${activeCount} + ' ACTIVE'">0 ACTIVE</span>
+            </div>
+
+            <div class="workspace-empty" th:if="${#lists.isEmpty(activeTickets)}">
+                <div class="empty-icon">✓</div>
+                <h3>You're all caught up</h3>
+                <p>There are no active tickets assigned to your account.</p>
+            </div>
+
+            <div class="technician-ticket-list"
+                 th:unless="${#lists.isEmpty(activeTickets)}">
+
+                <article class="technician-ticket"
+                         th:each="ticket : ${activeTickets}">
+
+                    <div class="technician-ticket-top">
+                        <div>
+                            <span class="ticket-id"
+                                  th:text="'TICKET #' + ${ticket.id}">TICKET #1</span>
+                            <h3 th:text="${ticket.title}">Ticket title</h3>
+                        </div>
+
+                        <span class="ticket-priority"
+                              th:classappend="${#strings.toLowerCase(ticket.priority.name())}"
+                              th:text="${ticket.priority}">HIGH</span>
+                    </div>
+
+                    <p class="technician-description"
+                       th:text="${ticket.description}">Description</p>
+
+                    <div class="technician-ticket-meta">
+                        <span>
+                            Requester:
+                            <strong th:text="${ticket.requester}">Requester</strong>
+                        </span>
+                        <span>
+                            Status:
+                            <strong th:text="${ticket.status}">OPEN</strong>
+                        </span>
+                        <span th:if="${ticket.resolutionDueAt != null}">
+                            Due:
+                            <strong th:text="${#temporals.format(ticket.resolutionDueAt, 'dd MMM yyyy HH:mm')}">
+                                Deadline
+                            </strong>
+                        </span>
+                    </div>
+
+                    <div class="overdue-indicator"
+                         th:if="${ticket.overdue}">
+                        ⚠ This ticket has exceeded its SLA deadline.
+                    </div>
+
+                    <div class="technician-actions">
+                        <form th:action="@{/tickets/{id}/status(id=${ticket.id})}"
+                              method="post" class="workspace-form">
+                            <select name="status" required>
+                                <option th:each="item : ${statuses}"
+                                        th:value="${item}"
+                                        th:text="${item}"
+                                        th:selected="${item == ticket.status}">
+                                </option>
+                            </select>
+                            <button type="submit" class="workspace-button secondary">
+                                Update status
+                            </button>
+                        </form>
+
+                        <form th:action="@{/tickets/{id}/resolution(id=${ticket.id})}"
+                              method="post" class="workspace-resolution">
+                            <textarea name="resolutionNotes"
+                                      maxlength="2000"
+                                      placeholder="Describe the fix or resolution..."
+                                      required></textarea>
+                            <button type="submit" class="workspace-button">
+                                Resolve ticket
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel technician-panel" id="resolved-tickets">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">COMPLETED WORK</div>
+                    <h2>Resolved history</h2>
+                    <p>Your previously completed support requests.</p>
+                </div>
+            </div>
+
+            <div class="workspace-empty" th:if="${#lists.isEmpty(resolvedTickets)}">
+                <p>You haven't resolved any assigned tickets yet.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(resolvedTickets)}">
+                <table class="compact-table">
+                    <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Priority</th>
+                        <th>Resolved</th>
+                        <th>Resolution notes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ticket : ${resolvedTickets}">
+                        <td>
+                            <strong th:text="${ticket.title}">Ticket</strong>
+                            <div class="ticket-id"
+                                 th:text="'#' + ${ticket.id}">#1</div>
+                        </td>
+                        <td th:text="${ticket.priority}">MEDIUM</td>
+                        <td th:text="${ticket.resolvedAt == null ? '—' : #temporals.format(ticket.resolvedAt, 'dd MMM yyyy HH:mm')}">
+                            Date
+                        </td>
+                        <td class="resolution-history"
+                            th:text="${ticket.resolutionNotes == null || ticket.resolutionNotes.isBlank() ? 'No notes recorded' : ticket.resolutionNotes}">
+                            Resolution
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>IT DESK · TECHNICIAN SERVICE WORKSPACE</footer>
+    </main>
+</div>
+
+</body>
+</html>
