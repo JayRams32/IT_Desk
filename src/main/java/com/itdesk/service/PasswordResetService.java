@@ -3,8 +3,6 @@ package com.itdesk.service;
 import com.itdesk.model.PasswordResetToken;
 import com.itdesk.repository.PasswordResetTokenRepository;
 import com.itdesk.repository.UserAccountRepository;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,17 +16,17 @@ public class PasswordResetService {
     private final UserAccountRepository users;
     private final PasswordResetTokenRepository tokens;
     private final PasswordEncoder encoder;
-    private final JavaMailSender mailSender;
+    private final ResendEmailService emailService;
 
     public PasswordResetService(
             UserAccountRepository users,
             PasswordResetTokenRepository tokens,
             PasswordEncoder encoder,
-            JavaMailSender mailSender) {
+            ResendEmailService emailService) {
         this.users = users;
         this.tokens = tokens;
         this.encoder = encoder;
-        this.mailSender = mailSender;
+        this.emailService = emailService;
     }
 
     public void sendResetLink(String email, String baseUrl) {
@@ -47,18 +45,18 @@ public class PasswordResetService {
                     reset.setExpiresAt(LocalDateTime.now().plusMinutes(30));
                     tokens.save(reset);
 
-                    SimpleMailMessage mail = new SimpleMailMessage();
-                    mail.setTo(user.getEmail());
-                    mail.setSubject("IT Desk - Password Reset");
-                    mail.setText(
-                            "Hello " + user.getFullName() + ",\n\n" +
-                            "Use the link below to reset your IT Desk password:\n\n" +
-                            baseUrl + "/reset-password?token=" + token +
-                            "\n\nThis link expires in 30 minutes.\n\n" +
-                            "If you did not request this, ignore this email."
-                    );
+                    String resetLink = baseUrl + "/reset-password?token=" + token;
+                    String message = "Hello " + user.getFullName() + ",\n\n"
+                            + "Use the link below to reset your IT Desk password:\n\n"
+                            + resetLink + "\n\n"
+                            + "This link expires in 30 minutes.\n\n"
+                            + "If you did not request this, ignore this email.";
 
-                    mailSender.send(mail);
+                    if (!emailService.send(user.getEmail(),
+                            "IT Desk - Password Reset", message)) {
+                        System.err.println("Password reset email could not be delivered for "
+                                + user.getUsername());
+                    }
                 });
     }
 

@@ -1,22 +1,19 @@
 package com.itdesk.service;
 
 import com.itdesk.repository.UserAccountRepository;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmailNotificationService {
 
     private final UserAccountRepository userRepository;
-    private final ObjectProvider<JavaMailSender> mailSenderProvider;
+    private final ResendEmailService emailService;
 
     public EmailNotificationService(
             UserAccountRepository userRepository,
-            ObjectProvider<JavaMailSender> mailSenderProvider) {
+            ResendEmailService emailService) {
         this.userRepository = userRepository;
-        this.mailSenderProvider = mailSenderProvider;
+        this.emailService = emailService;
     }
 
     public boolean notifyAccount(String username, String subject, String message) {
@@ -35,22 +32,7 @@ public class EmailNotificationService {
                 return false;
             }
 
-            JavaMailSender sender = mailSenderProvider.getIfAvailable();
-
-            if (sender == null) {
-                System.out.println("Email notification skipped: SMTP is not configured.");
-                return false;
-            }
-
-            SimpleMailMessage mail = new SimpleMailMessage();
-            mail.setTo(account.getEmail());
-            mail.setSubject(subject);
-            mail.setText(message);
-
-            sender.send(mail);
-
-            System.out.println("Email notification sent to " + account.getEmail());
-            return true;
+            return emailService.send(account.getEmail(), subject, message);
 
         } catch (Exception exception) {
             System.err.println("Email notification failed: " + exception.getMessage());
