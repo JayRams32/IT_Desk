@@ -155,3 +155,19 @@ The following screenshots demonstrate the IT_Desk application interface and its 
 
 ### Screenshot 4
 ![IT Desk Screenshot 4](screenshots/screenshot-4.png)
+
+## Application Screenshots
+
+The following screenshots demonstrate the IT_Desk application interface and its core workflows.
+
+### Screenshot 1
+![IT Desk Screenshot 1](screenshots/screenshot-1.png)
+
+### Screenshot 2
+![IT Desk Screenshot 2](screenshots/screenshot-2.png)
+
+### Screenshot 3
+![IT Desk Screenshot 3](screenshots/screenshot-3.png)
+
+### Screenshot 4
+![IT Desk Screenshot 4](screenshots/screenshot-4.png)
